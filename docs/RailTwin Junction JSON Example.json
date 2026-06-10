@@ -1,0 +1,132 @@
+{
+  "junction_id": "HUBLI-MID-01",
+  "name": "Hubli Junction Main Layout",
+  "metadata": {
+    "version": "1.0",
+    "canvas_dimensions": { "width": 1000, "height": 1000 }
+  },
+  "nodes": [
+    { "node_id": "TRK-IN-01", "type": "TRACK_ENTRY", "name": "Entry 1 (Far Left)", "coordinates": { "x": 105, "y": 230 } },
+    { "node_id": "TRK-IN-02", "type": "TRACK_ENTRY", "name": "Entry 2", "coordinates": { "x": 178, "y": 260 } },
+    { "node_id": "TRK-IN-03", "type": "TRACK_ENTRY", "name": "Entry 3", "coordinates": { "x": 250, "y": 130 } },
+    { "node_id": "TRK-IN-04", "type": "TRACK_ENTRY", "name": "Entry 4", "coordinates": { "x": 325, "y": 130 } },
+    { "node_id": "TRK-IN-05", "type": "TRACK_ENTRY", "name": "Entry 5", "coordinates": { "x": 435, "y": 210 } },
+    { "node_id": "TRK-IN-06", "type": "TRACK_ENTRY", "name": "Entry 6", "coordinates": { "x": 528, "y": 180 } },
+    { "node_id": "TRK-IN-07", "type": "TRACK_ENTRY", "name": "Entry 7", "coordinates": { "x": 650, "y": 150 } },
+    { "node_id": "TRK-IN-08", "type": "TRACK_ENTRY", "name": "Entry 8", "coordinates": { "x": 772, "y": 62 } },
+    { "node_id": "TRK-IN-09", "type": "TRACK_ENTRY", "name": "Entry 9", "coordinates": { "x": 920, "y": 90 } },
+    { "node_id": "TRK-IN-10", "type": "TRACK_ENTRY", "name": "Entry 10 (Far Right)", "coordinates": { "x": 965, "y": 140 } },
+
+    { "node_id": "SIG-01", "type": "SIGNAL", "name": "Signal 1", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 195, "y": 425 } },
+    { "node_id": "SIG-02", "type": "SIGNAL", "name": "Signal 2", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 220, "y": 410 } },
+    { "node_id": "SIG-03", "type": "SIGNAL", "name": "Signal 3", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 290, "y": 332 } },
+    { "node_id": "SIG-04", "type": "SIGNAL", "name": "Signal 4", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 315, "y": 332 } },
+    { "node_id": "SIG-05", "type": "SIGNAL", "name": "Signal 5", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 410, "y": 332 } },
+    { "node_id": "SIG-06", "type": "SIGNAL", "name": "Signal 6", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 298, "y": 605 } },
+    { "node_id": "SIG-07", "type": "SIGNAL", "name": "Signal 7", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 322, "y": 590 } },
+    { "node_id": "SIG-08", "type": "SIGNAL", "name": "Signal 8", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 250, "y": 510 } },
+    { "node_id": "SIG-09", "type": "SIGNAL", "name": "Signal 9", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 450, "y": 490 } },
+    { "node_id": "SIG-10", "type": "SIGNAL", "name": "Signal 10", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 472, "y": 480 } },
+    { "node_id": "SIG-11", "type": "SIGNAL", "name": "Signal 11", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 580, "y": 460 } },
+    { "node_id": "SIG-12", "type": "SIGNAL", "name": "Signal 12", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 610, "y": 335 } },
+    { "node_id": "SIG-13", "type": "SIGNAL", "name": "Signal 13", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 632, "y": 335 } },
+    { "node_id": "SIG-14", "type": "SIGNAL", "name": "Signal 14", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 612, "y": 412 } },
+    { "node_id": "SIG-15", "type": "SIGNAL", "name": "Signal 15", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 642, "y": 395 } },
+    { "node_id": "SIG-16", "type": "SIGNAL", "name": "Signal 16", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 425, "y": 680 } },
+    { "node_id": "SIG-17", "type": "SIGNAL", "name": "Signal 17", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 450, "y": 665 } },
+    { "node_id": "SIG-18", "type": "SIGNAL", "name": "Signal 18", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 750, "y": 320 } },
+    { "node_id": "SIG-19", "type": "SIGNAL", "name": "Signal 19", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 772, "y": 320 } },
+    { "node_id": "SIG-20", "type": "SIGNAL", "name": "Signal 20", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 765, "y": 392 } },
+    { "node_id": "SIG-21", "type": "SIGNAL", "name": "Signal 21", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 810, "y": 490 } },
+    { "node_id": "SIG-22", "type": "SIGNAL", "name": "Signal 22", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 860, "y": 450 } },
+    { "node_id": "SIG-23", "type": "SIGNAL", "name": "Signal 23", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 670, "y": 675 } },
+    { "node_id": "SIG-24", "type": "SIGNAL", "name": "Signal 24", "state": { "aspect": "CLEAR" }, "coordinates": { "x": 692, "y": 660 } },
+
+    { "node_id": "SW-01", "type": "SWITCH", "name": "Switch 1", "state": { "position": "NORMAL" }, "coordinates": { "x": 225, "y": 480 } },
+    { "node_id": "SW-02", "type": "SWITCH", "name": "Switch 2", "state": { "position": "NORMAL" }, "coordinates": { "x": 315, "y": 380 } },
+    { "node_id": "SW-03", "type": "SWITCH", "name": "Switch 3", "state": { "position": "NORMAL" }, "coordinates": { "x": 435, "y": 380 } },
+    { "node_id": "SW-04", "type": "SWITCH", "name": "Switch 4", "state": { "position": "NORMAL" }, "coordinates": { "x": 325, "y": 650 } },
+    { "node_id": "SW-05", "type": "SWITCH", "name": "Switch 5", "state": { "position": "NORMAL" }, "coordinates": { "x": 510, "y": 525 } },
+    { "node_id": "SW-06", "type": "SWITCH", "name": "Switch 6", "state": { "position": "NORMAL" }, "coordinates": { "x": 632, "y": 380 } },
+    { "node_id": "SW-07", "type": "SWITCH", "name": "Switch 7", "state": { "position": "NORMAL" }, "coordinates": { "x": 632, "y": 455 } },
+    { "node_id": "SW-08", "type": "SWITCH", "name": "Switch 8", "state": { "position": "NORMAL" }, "coordinates": { "x": 452, "y": 725 } },
+    { "node_id": "SW-09", "type": "SWITCH", "name": "Switch 9", "state": { "position": "NORMAL" }, "coordinates": { "x": 772, "y": 362 } },
+    { "node_id": "SW-10", "type": "SWITCH", "name": "Switch 10", "state": { "position": "NORMAL" }, "coordinates": { "x": 862, "y": 515 } },
+    { "node_id": "SW-11", "type": "SWITCH", "name": "Switch 11", "state": { "position": "NORMAL" }, "coordinates": { "x": 695, "y": 712 } },
+
+    { "node_id": "PF-01", "type": "PLATFORM", "name": "Platform 1", "capacity": 1, "state": { "occupied": false }, "coordinates": { "x": 428, "y": 915 } },
+    { "node_id": "PF-02", "type": "PLATFORM", "name": "Platform 2", "capacity": 1, "state": { "occupied": false }, "coordinates": { "x": 468, "y": 915 } },
+    { "node_id": "PF-03", "type": "PLATFORM", "name": "Platform 3", "capacity": 1, "state": { "occupied": false }, "coordinates": { "x": 500, "y": 915 } },
+    { "node_id": "PF-04", "type": "PLATFORM", "name": "Platform 4", "capacity": 1, "state": { "occupied": false }, "coordinates": { "x": 542, "y": 915 } }
+  ],
+  "edges": [
+    { "edge_id": "E-IN1-SIG1", "from_node": "TRK-IN-01", "to_node": "SIG-01", "attributes": { "min_traversal_time": 40, "speed_limit_kmh": 60, "headway_class": "A" }, "render_points": [{ "x": 105, "y": 230 }, { "x": 195, "y": 425 }] },
+    { "edge_id": "E-IN2-SIG2", "from_node": "TRK-IN-02", "to_node": "SIG-02", "attributes": { "min_traversal_time": 35, "speed_limit_kmh": 60, "headway_class": "A" }, "render_points": [{ "x": 178, "y": 260 }, { "x": 220, "y": 410 }] },
+    { "edge_id": "E-SIG1-SW1", "from_node": "SIG-01", "to_node": "SW-01", "attributes": { "min_traversal_time": 8, "speed_limit_kmh": 30, "requires_switch_state": { "SW-01": "NORMAL" } }, "render_points": [{ "x": 195, "y": 425 }, { "x": 225, "y": 480 }] },
+    { "edge_id": "E-SIG2-SW1", "from_node": "SIG-02", "to_node": "SW-01", "attributes": { "min_traversal_time": 10, "speed_limit_kmh": 30, "requires_switch_state": { "SW-01": "REVERSE" } }, "render_points": [{ "x": 220, "y": 410 }, { "x": 225, "y": 480 }] },
+    { "edge_id": "E-SW1-BLKL", "from_node": "SW-01", "to_node": "SW-04", "attributes": { "min_traversal_time": 45, "speed_limit_kmh": 50, "headway_class": "B" }, "is_blocked_visual": true, "render_points": [{ "x": 225, "y": 480 }, { "x": 325, "y": 650 }] },
+
+    { "edge_id": "E-IN3-SIG3", "from_node": "TRK-IN-03", "to_node": "SIG-03", "attributes": { "min_traversal_time": 30, "speed_limit_kmh": 70, "headway_class": "A" }, "render_points": [{ "x": 250, "y": 130 }, { "x": 290, "y": 332 }] },
+    { "edge_id": "E-IN4-SIG4", "from_node": "TRK-IN-04", "to_node": "SIG-04", "attributes": { "min_traversal_time": 30, "speed_limit_kmh": 70, "headway_class": "A" }, "render_points": [{ "x": 325, "y": 130 }, { "x": 315, "y": 332 }] },
+    { "edge_id": "E-SIG3-SW2", "from_node": "SIG-03", "to_node": "SW-02", "attributes": { "min_traversal_time": 6, "speed_limit_kmh": 30, "requires_switch_state": { "SW-02": "NORMAL" } }, "render_points": [{ "x": 290, "y": 332 }, { "x": 315, "y": 380 }] },
+    { "edge_id": "E-SIG4-SW2", "from_node": "SIG-04", "to_node": "SW-02", "attributes": { "min_traversal_time": 6, "speed_limit_kmh": 30, "requires_switch_state": { "SW-02": "REVERSE" } }, "render_points": [{ "x": 315, "y": 332 }, { "x": 315, "y": 380 }] },
+    { "edge_id": "E-SW2-SIG6", "from_node": "SW-02", "to_node": "SIG-06", "attributes": { "min_traversal_time": 35, "speed_limit_kmh": 60, "headway_class": "A" }, "render_points": [{ "x": 315, "y": 380 }, { "x": 298, "y": 605 }] },
+    { "edge_id": "E-SIG6-SW4", "from_node": "SIG-06", "to_node": "SW-04", "attributes": { "min_traversal_time": 5, "speed_limit_kmh": 30, "requires_switch_state": { "SW-04": "NORMAL" } }, "render_points": [{ "x": 298, "y": 605 }, { "x": 325, "y": 650 }] },
+
+    { "edge_id": "E-IN5-SIG5", "from_node": "TRK-IN-05", "to_node": "SIG-05", "attributes": { "min_traversal_time": 25, "speed_limit_kmh": 60, "headway_class": "A" }, "render_points": [{ "x": 435, "y": 210 }, { "x": 410, "y": 332 }] },
+    { "edge_id": "E-SIG5-SW3", "from_node": "SIG-05", "to_node": "SW-03", "attributes": { "min_traversal_time": 6, "speed_limit_kmh": 30, "requires_switch_state": { "SW-03": "NORMAL" } }, "render_points": [{ "x": 410, "y": 332 }, { "x": 435, "y": 380 }] },
+    { "edge_id": "E-SW3-SIG7", "from_node": "SW-03", "to_node": "SIG-07", "attributes": { "min_traversal_time": 35, "speed_limit_kmh": 50, "headway_class": "A" }, "render_points": [{ "x": 435, "y": 380 }, { "x": 322, "y": 590 }] },
+    { "edge_id": "E-SIG7-SW4", "from_node": "SIG-07", "to_node": "SW-04", "attributes": { "min_traversal_time": 5, "speed_limit_kmh": 30, "requires_switch_state": { "SW-04": "REVERSE" } }, "render_points": [{ "x": 322, "y": 590 }, { "x": 325, "y": 650 }] },
+
+    { "edge_id": "E-IN6-SIG8", "from_node": "TRK-IN-06", "to_node": "SIG-08", "attributes": { "min_traversal_time": 45, "speed_limit_kmh": 60, "headway_class": "A" }, "render_points": [{ "x": 528, "y": 180 }, { "x": 250, "y": 510 }] },
+    { "edge_id": "E-SIG8-BLKMID1", "from_node": "SIG-08", "to_node": "SW-05", "attributes": { "min_traversal_time": 20, "speed_limit_kmh": 40, "headway_class": "B" }, "is_blocked_visual": true, "render_points": [{ "x": 250, "y": 510 }, { "x": 510, "y": 525 }] },
+
+    { "edge_id": "E-IN7-SIG12", "from_node": "TRK-IN-07", "to_node": "SIG-12", "attributes": { "min_traversal_time": 30, "speed_limit_kmh": 60, "headway_class": "A" }, "render_points": [{ "x": 650, "y": 150 }, { "x": 610, "y": 335 }] },
+    { "edge_id": "E-SIG12-SW6", "from_node": "SIG-12", "to_node": "SW-06", "attributes": { "min_traversal_time": 5, "speed_limit_kmh": 30, "requires_switch_state": { "SW-06": "NORMAL" } }, "render_points": [{ "x": 610, "y": 335 }, { "x": 632, "y": 380 }] },
+    { "edge_id": "E-SW6-SIG10", "from_node": "SW-06", "to_node": "SIG-10", "attributes": { "min_traversal_time": 20, "speed_limit_kmh": 45, "headway_class": "A" }, "render_points": [{ "x": 632, "y": 380 }, { "x": 472, "y": 480 }] },
+    { "edge_id": "E-SIG10-SW5", "from_node": "SIG-10", "to_node": "SW-05", "attributes": { "min_traversal_time": 6, "speed_limit_kmh": 30, "requires_switch_state": { "SW-05": "NORMAL" } }, "render_points": [{ "x": 472, "y": 480 }, { "x": 510, "y": 525 }] },
+
+    { "edge_id": "E-SW4-SW8", "from_node": "SW-04", "to_node": "SW-08", "attributes": { "min_traversal_time": 15, "speed_limit_kmh": 30, "requires_switch_state": { "SW-08": "NORMAL" } }, "render_points": [{ "x": 325, "y": 650 }, { "x": 452, "y": 725 }] },
+    { "edge_id": "E-SW5-BLKMID2", "from_node": "SW-05", "to_node": "SW-08", "attributes": { "min_traversal_time": 30, "speed_limit_kmh": 50, "headway_class": "B" }, "is_blocked_visual": true, "render_points": [{ "x": 510, "y": 525 }, { "x": 452, "y": 725 }] },
+    { "edge_id": "E-SW8-PF1", "from_node": "SW-08", "to_node": "PF-01", "attributes": { "min_traversal_time": 20, "speed_limit_kmh": 15 }, "render_points": [{ "x": 452, "y": 725 }, { "x": 428, "y": 915 }] },
+    { "edge_id": "E-SW8-PF2", "from_node": "SW-08", "to_node": "PF-02", "attributes": { "min_traversal_time": 20, "speed_limit_kmh": 15 }, "render_points": [{ "x": 452, "y": 725 }, { "x": 468, "y": 915 }] },
+
+    { "edge_id": "E-IN8-SIG13", "from_node": "TRK-IN-08", "to_node": "SIG-13", "attributes": { "min_traversal_time": 40, "speed_limit_kmh": 65, "headway_class": "A" }, "render_points": [{ "x": 772, "y": 62 }, { "x": 632, "y": 335 }] },
+    { "edge_id": "E-SIG13-SW6", "from_node": "SIG-13", "to_node": "SW-06", "attributes": { "min_traversal_time": 5, "speed_limit_kmh": 30, "requires_switch_state": { "SW-06": "REVERSE" } }, "render_points": [{ "x": 632, "y": 335 }, { "x": 632, "y": 380 }] },
+    { "edge_id": "E-SW6-SIG14", "from_node": "SW-06", "to_node": "SIG-14", "attributes": { "min_traversal_time": 5, "speed_limit_kmh": 30 }, "render_points": [{ "x": 632, "y": 380 }, { "x": 612, "y": 412 }] },
+    { "edge_id": "E-SIG14-SW7", "from_node": "SIG-14", "to_node": "SW-07", "attributes": { "min_traversal_time": 5, "speed_limit_kmh": 30, "requires_switch_state": { "SW-07": "NORMAL" } }, "render_points": [{ "x": 612, "y": 412 }, { "x": 632, "y": 455 }] },
+
+    { "edge_id": "E-IN9-SIG18", "from_node": "TRK-IN-09", "to_node": "SIG-18", "attributes": { "min_traversal_time": 45, "speed_limit_kmh": 60, "headway_class": "A" }, "render_points": [{ "x": 920, "y": 90 }, { "x": 750, "y": 320 }] },
+    { "edge_id": "E-SIG18-SW9", "from_node": "SIG-18", "to_node": "SW-09", "attributes": { "min_traversal_time": 5, "speed_limit_kmh": 30, "requires_switch_state": { "SW-09": "NORMAL" } }, "render_points": [{ "x": 750, "y": 320 }, { "x": 772, "y": 362 }] },
+    { "edge_id": "E-SW9-SIG15", "from_node": "SW-09", "to_node": "SIG-15", "attributes": { "min_traversal_time": 12, "speed_limit_kmh": 30 }, "render_points": [{ "x": 772, "y": 362 }, { "x": 642, "y": 395 }] },
+    { "edge_id": "E-SIG15-SW7", "from_node": "SIG-15", "to_node": "SW-07", "attributes": { "min_traversal_time": 6, "speed_limit_kmh": 30, "requires_switch_state": { "SW-07": "REVERSE" } }, "render_points": [{ "x": 642, "y": 395 }, { "x": 632, "y": 455 }] },
+
+    { "edge_id": "E-SW7-SIG16", "from_node": "SW-07", "to_node": "SIG-16", "attributes": { "min_traversal_time": 25, "speed_limit_kmh": 45, "headway_class": "A" }, "render_points": [{ "x": 632, "y": 455 }, { "x": 425, "y": 680 }] },
+    { "edge_id": "E-SIG16-SW8", "from_node": "SIG-16", "to_node": "SW-08", "attributes": { "min_traversal_time": 5, "speed_limit_kmh": 30, "requires_switch_state": { "SW-08": "REVERSE" } }, "render_points": [{ "x": 425, "y": 680 }, { "x": 452, "y": 725 }] },
+
+    { "edge_id": "E-IN10-SIG19", "from_node": "TRK-IN-10", "to_node": "SIG-19", "attributes": { "min_traversal_time": 35, "speed_limit_kmh": 60, "headway_class": "A" }, "render_points": [{ "x": 965, "y": 140 }, { "x": 772, "y": 320 }] },
+    { "edge_id": "E-SIG19-SW9", "from_node": "SIG-19", "to_node": "SW-09", "attributes": { "min_traversal_time": 5, "speed_limit_kmh": 30, "requires_switch_state": { "SW-09": "REVERSE" } }, "render_points": [{ "x": 772, "y": 320 }, { "x": 772, "y": 362 }] },
+    { "edge_id": "E-SW9-SIG20", "from_node": "SW-09", "to_node": "SIG-20", "attributes": { "min_traversal_time": 5, "speed_limit_kmh": 30 }, "render_points": [{ "x": 772, "y": 362 }, { "x": 765, "y": 392 }] },
+    { "edge_id": "E-SIG20-BLKRE1", "from_node": "SIG-20", "to_node": "SW-10", "attributes": { "min_traversal_time": 35, "speed_limit_kmh": 50, "headway_class": "B" }, "is_blocked_visual": true, "render_points": [{ "x": 765, "y": 392 }, { "x": 862, "y": 515 }] },
+
+    { "edge_id": "E-SW7-SIG21", "from_node": "SW-07", "to_node": "SIG-21", "attributes": { "min_traversal_time": 15, "speed_limit_kmh": 35 }, "render_points": [{ "x": 632, "y": 455 }, { "x": 810, "y": 490 }] },
+    { "edge_id": "E-SIG21-SW10", "from_node": "SIG-21", "to_node": "SW-10", "attributes": { "min_traversal_time": 5, "speed_limit_kmh": 30, "requires_switch_state": { "SW-10": "NORMAL" } }, "render_points": [{ "x": 810, "y": 490 }, { "x": 862, "y": 515 }] },
+
+    { "edge_id": "E-SW10-BLKRE2", "from_node": "SW-10", "to_node": "SW-11", "attributes": { "min_traversal_time": 45, "speed_limit_kmh": 40, "headway_class": "B" }, "is_blocked_visual": true, "render_points": [{ "x": 862, "y": 515 }, { "x": 695, "y": 712 }] },
+    { "edge_id": "E-SIG22-SW10", "from_node": "SIG-22", "to_node": "SW-10", "attributes": { "min_traversal_time": 5, "speed_limit_kmh": 30, "requires_switch_state": { "SW-10": "REVERSE" } }, "render_points": [{ "x": 860, "y": 450 }, { "x": 862, "y": 515 }] },
+
+    { "edge_id": "E-SW11-PF3", "from_node": "SW-11", "to_node": "PF-03", "attributes": { "min_traversal_time": 20, "speed_limit_kmh": 15 }, "render_points": [{ "x": 695, "y": 712 }, { "x": 500, "y": 915 }] },
+    { "edge_id": "E-SW11-PF4", "from_node": "SW-11", "to_node": "PF-04", "attributes": { "min_traversal_time": 20, "speed_limit_kmh": 15 }, "render_points": [{ "x": 695, "y": 712 }, { "x": 542, "y": 915 }] }
+  ],
+  "conflict_zones": [
+    { "zone_id": "CZ-SW01", "name": "Switch 1 Overlap Crossover", "mutually_exclusive_edges": ["E-SIG1-SW1", "E-SIG2-SW1"] },
+    { "zone_id": "CZ-SW02", "name": "Switch 2 Overlap Crossover", "mutually_exclusive_edges": ["E-SIG3-SW2", "E-SIG4-SW2"] },
+    { "zone_id": "CZ-SW04", "name": "Switch 4 Branch Merging Zone", "mutually_exclusive_edges": ["E-SIG6-SW4", "E-SIG7-SW4"] },
+    { "zone_id": "CZ-SW06", "name": "Switch 6 Main Inflow Intersection", "mutually_exclusive_edges": ["E-SIG12-SW6", "E-SIG13-SW6"] },
+    { "zone_id": "CZ-SW07", "name": "Switch 7 Cross-Corridor Crossover", "mutually_exclusive_edges": ["E-SIG14-SW7", "E-SIG15-SW7"] },
+    { "zone_id": "CZ-SW08", "name": "Switch 8 Platform Station Throat", "mutually_exclusive_edges": ["E-SW8-PF1", "E-SW8-PF2"] },
+    { "zone_id": "CZ-SW09", "name": "Switch 9 Outer Right Entry Selector", "mutually_exclusive_edges": ["E-SIG18-SW9", "E-SIG19-SW9"] },
+    { "zone_id": "CZ-SW10", "name": "Switch 10 Lower Right Convergence Loop", "mutually_exclusive_edges": ["E-SIG21-SW10", "E-SIG22-SW10"] },
+    { "zone_id": "CZ-SW11", "name": "Switch 11 Platform Station Throat Right", "mutually_exclusive_edges": ["E-SW11-PF3", "E-SW11-PF4"] }
+  ]
+}
