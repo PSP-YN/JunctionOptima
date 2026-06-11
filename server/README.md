@@ -52,6 +52,28 @@ python main.py
 
 The server will start at `http://localhost:8000`.
 
+## AI Features
+
+The server includes a Generative AI feature located in `server/features/gen_ai.py`. It supports both Google's Gemini and local Ollama models.
+
+### AI Configuration
+
+You can configure the AI provider in your `.env` file:
+
+- **AI_PROVIDER**: `google-gen-ai` or `ollama`.
+- **GOOGLE_API_KEY**: Your Google AI Studio API key.
+- **GOOGLE_MODEL**: Default is `gemini-3.1-flash-lite`.
+- **OLLAMA_BASE_URL**: Default is `http://localhost:11434`.
+- **OLLAMA_MODEL**: Default is `gemma4`.
+
+### Usage in Code
+
+```python
+from features.gen_ai import generate_content
+
+response = await generate_content("Your prompt here")
+```
+
 ## API Documentation
 
 Once the server is running, you can explore and test the API using:
