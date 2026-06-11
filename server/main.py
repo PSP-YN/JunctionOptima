@@ -1,78 +1,91 @@
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
-
-import models
-import schemas
-from database import engine, get_db
-
-from fastapi.middleware.cors import CORSMiddleware
+import models, schemas, database
 
 # Create database tables
-models.Base.metadata.create_all(bind=engine)
+models.Base.metadata.create_all(bind=database.engine)
 
 app = FastAPI(title="Junction Optima API")
 
-# Configure CORS
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # In production, specify the actual origins
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-# Root endpoint
 @app.get("/")
-def read_root():
+async def root():
     return {"message": "Welcome to Junction Optima API"}
 
-# Junctions
-@app.post("/junctions/", response_model=schemas.JunctionResponse)
-def create_junction(junction: schemas.JunctionCreate, db: Session = Depends(get_db)):
-    junction_data = junction.model_dump()
-    # Map metadata to metadata_info for the database model
-    if "metadata" in junction_data:
-        junction_data["metadata_info"] = junction_data.pop("metadata")
+@app.post("/junctions/", response_model=schemas.JunctionResponse, status_code=status.HTTP_201_CREATED)
+def create_junction(junction: schemas.JunctionCreate, db: Session = Depends(database.get_db)):
+    db_junction = db.query(models.Junction).filter(models.Junction.junction_id == junction.junction_id).first()
+    if db_junction:
+        raise HTTPException(status_code=400, detail="Junction ID already exists")
     
-    db_junction = models.Junction(**junction_data)
-    db.add(db_junction)
+    # Store the entire object in 'data' and separate out indexed fields
+    new_junction = models.Junction(
+        junction_id=junction.junction_id,
+        name=junction.name,
+        data=junction.dict()
+    )
+    db.add(new_junction)
     db.commit()
-    db.refresh(db_junction)
-    return db_junction
+    db.refresh(new_junction)
+    # Reconstruct the response from 'data' and the timestamps
+    response_data = new_junction.data
+    response_data["created_at"] = new_junction.created_at
+    response_data["updated_at"] = new_junction.updated_at
+    return response_data
 
 @app.get("/junctions/", response_model=List[schemas.JunctionResponse])
-def read_junctions(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+def read_junctions(skip: int = 0, limit: int = 100, db: Session = Depends(database.get_db)):
     junctions = db.query(models.Junction).offset(skip).limit(limit).all()
-    return junctions
+    results = []
+    for j in junctions:
+        res = j.data
+        res["created_at"] = j.created_at
+        res["updated_at"] = j.updated_at
+        results.append(res)
+    return results
 
 @app.get("/junctions/{junction_id}", response_model=schemas.JunctionResponse)
-def read_junction(junction_id: str, db: Session = Depends(get_db)):
+def read_junction(junction_id: str, db: Session = Depends(database.get_db)):
     db_junction = db.query(models.Junction).filter(models.Junction.junction_id == junction_id).first()
     if db_junction is None:
         raise HTTPException(status_code=404, detail="Junction not found")
-    return db_junction
+    res = db_junction.data
+    res["created_at"] = db_junction.created_at
+    res["updated_at"] = db_junction.updated_at
+    return res
 
-# Train Timetables
-@app.post("/timetables/", response_model=schemas.TrainTimetableResponse)
-def create_timetable(timetable: schemas.TrainTimetableCreate, db: Session = Depends(get_db)):
-    db_timetable = models.TrainTimetable(**timetable.model_dump())
-    db.add(db_timetable)
+@app.put("/junctions/{junction_id}", response_model=schemas.JunctionResponse)
+def update_junction(junction_id: str, junction_update: schemas.JunctionUpdate, db: Session = Depends(database.get_db)):
+    db_junction = db.query(models.Junction).filter(models.Junction.junction_id == junction_id).first()
+    if db_junction is None:
+        raise HTTPException(status_code=404, detail="Junction not found")
+    
+    current_data = db_junction.data
+    update_data = junction_update.dict(exclude_unset=True)
+    
+    for key, value in update_data.items():
+        current_data[key] = value
+    
+    if "name" in update_data:
+        db_junction.name = update_data["name"]
+    
+    db_junction.data = current_data
     db.commit()
-    db.refresh(db_timetable)
-    return db_timetable
+    db.refresh(db_junction)
+    
+    res = db_junction.data
+    res["created_at"] = db_junction.created_at
+    res["updated_at"] = db_junction.updated_at
+    return res
 
-@app.get("/timetables/", response_model=List[schemas.TrainTimetableResponse])
-def read_timetables(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    timetables = db.query(models.TrainTimetable).offset(skip).limit(limit).all()
-    return timetables
-
-@app.get("/timetables/{train_no}", response_model=schemas.TrainTimetableResponse)
-def read_timetable(train_no: str, db: Session = Depends(get_db)):
-    db_timetable = db.query(models.TrainTimetable).filter(models.TrainTimetable.train_no == train_no).first()
-    if db_timetable is None:
-        raise HTTPException(status_code=404, detail="Timetable not found")
-    return db_timetable
+@app.delete("/junctions/{junction_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_junction(junction_id: str, db: Session = Depends(database.get_db)):
+    db_junction = db.query(models.Junction).filter(models.Junction.junction_id == junction_id).first()
+    if db_junction is None:
+        raise HTTPException(status_code=404, detail="Junction not found")
+    db.delete(db_junction)
+    db.commit()
+    return None
 
 if __name__ == "__main__":
     import uvicorn

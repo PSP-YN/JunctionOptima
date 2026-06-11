@@ -15,16 +15,15 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
-    /* Path aliases */
-    "paths": {
-      "@/*": ["./src/*"]
-    },
-
     /* Linting */
+    "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   },
   "include": ["src"]
 }

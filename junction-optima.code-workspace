@@ -1,9 +1,15 @@
 {
 	"folders": [
 		{
+			"name": "JunctionOptima",
+			"path": "."
+		},
+		{
+			"name": "dashboard",
 			"path": "dashboard"
 		},
 		{
+			"name": "server",
 			"path": "server"
 		}
 	],
