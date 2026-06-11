@@ -1,6 +1,8 @@
 import { LayoutDashboard } from "lucide-react"
 import { Map } from "@/components/ui/map/map"
 import { MapSearch } from "@/components/map-search"
+import { RailwaysHighlight } from "@/components/railways-highlight"
+import { ModeToggle } from "@/components/mode-toggle"
 import * as React from "react"
 import type { MapCoordinates } from "@/components/ui/map/types"
 
@@ -76,7 +78,9 @@ export function App() {
             zoom={mapState.zoom}
             onMoveEnd={handleMapChange}
             onZoomEnd={handleMapChange}
-          />
+          >
+            <RailwaysHighlight />
+          </Map>
         </section>
 
         {/* Dashboard Content Section */}
@@ -87,6 +91,7 @@ export function App() {
             <div className="flex-1">
               <MapSearch onLocationSelect={handleLocationSelect} />
             </div>
+            <ModeToggle />
           </header>
 
           {/* Empty Content */}
