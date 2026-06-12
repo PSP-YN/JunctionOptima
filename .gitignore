@@ -1,0 +1,41 @@
+# Dependency directories
+node_modules/
+backend/venv/
+frontend/node_modules/
+.env
+.env.local
+
+# Build output
+dist/
+build/
+backend/__pycache__/
+backend/.pytest_cache/
+backend/.coverage
+backend/htmlcov/
+frontend/dist/
+
+# IDE and OS files
+.DS_Store
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Database
+*.db
+*.sqlite3
+
+
+#Ignore vscode AI rules
+.github/instructions/codacy.instructions.md
