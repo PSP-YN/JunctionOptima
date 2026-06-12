@@ -25,6 +25,8 @@ export const RailwayExtractor = () => {
         [out:json][timeout:25];
         (
           way["railway"="rail"](${south},${west},${north},${east});
+          way["railway"="platform"](${south},${west},${north},${east});
+          node["railway"~"junction|station|halt"](${south},${west},${north},${east});
         );
         out body;
         >;
@@ -39,42 +41,115 @@ export const RailwayExtractor = () => {
       if (!response.ok) throw new Error("Overpass API request failed")
       
       const data = await response.json()
-      const geojson = overpassToGeoJSON(data)
+      
+      // Calculate a slightly larger bounding box for clipping (adds ~10% margin)
+      const latBuffer = (north - south) * 0.1
+      const lonBuffer = (east - west) * 0.1
+      const clipBounds = {
+        south: south - latBuffer,
+        west: west - lonBuffer,
+        north: north + latBuffer,
+        east: east + lonBuffer
+      }
+
+      const geojson = overpassToGeoJSON(data, map.getBearing(), clipBounds)
       
       if (geojson.features.length === 0) {
-        alert("No railway tracks found in the current view.")
+        alert("No railway data found in the current view.")
       } else {
         downloadGeoJSON(geojson)
       }
     } catch (error) {
       console.error("Extraction error:", error)
-      alert("Failed to extract railway tracks. Please try again.")
+      alert("Failed to extract railway data. Please try again.")
     } finally {
       setIsExtracting(false)
     }
   }
 
-  const overpassToGeoJSON = (data: any) => {
-    const nodes: Record<number, [number, number]> = {}
+  const overpassToGeoJSON = (data: any, bearing: number, clipBounds: { south: number; west: number; north: number; east: number }) => {
+    const nodes: Record<number, { lon: number; lat: number; tags?: any }> = {}
     data.elements.forEach((el: any) => {
       if (el.type === "node") {
-        nodes[el.id] = [el.lon, el.lat]
+        nodes[el.id] = { lon: el.lon, lat: el.lat, tags: el.tags }
       }
     })
 
-    const features = data.elements
-      .filter((el: any) => el.type === "way" && el.nodes)
-      .map((way: any) => ({
-        type: "Feature",
-        properties: way.tags || {},
-        geometry: {
-          type: "LineString",
-          coordinates: way.nodes.map((nodeId: number) => nodes[nodeId]).filter(Boolean),
-        },
-      }))
+    const isPointInside = (lon: number, lat: number) => {
+      return lon >= clipBounds.west && lon <= clipBounds.east && 
+             lat >= clipBounds.south && lat <= clipBounds.north
+    }
+
+    const features: any[] = []
+
+    // Process nodes that have tags (like junctions, stations)
+    data.elements.forEach((el: any) => {
+      if (el.type === "node" && el.tags) {
+        if (isPointInside(el.lon, el.lat)) {
+          features.push({
+            type: "Feature",
+            properties: el.tags,
+            geometry: {
+              type: "Point",
+              coordinates: [el.lon, el.lat],
+            },
+          })
+        }
+      }
+    })
+
+    // Process ways with geometry clipping
+    data.elements.forEach((el: any) => {
+      if (el.type === "way" && el.nodes) {
+        const allCoords = el.nodes
+          .map((nodeId: number) => nodes[nodeId] ? [nodes[nodeId].lon, nodes[nodeId].lat] : null)
+          .filter(Boolean) as [number, number][]
+        
+        if (allCoords.length > 0) {
+          // Clipping logic: Keep nodes that are inside OR adjacent to an inside node
+          // This preserves the segments that enter/exit the viewport while cutting the rest
+          const clippedCoords: [number, number][] = []
+          for (let i = 0; i < allCoords.length; i++) {
+            const current = allCoords[i]
+            const prev = allCoords[i - 1]
+            const next = allCoords[i + 1]
+            
+            const currentInside = isPointInside(current[0], current[1])
+            const prevInside = prev ? isPointInside(prev[0], prev[1]) : false
+            const nextInside = next ? isPointInside(next[0], next[1]) : false
+
+            if (currentInside || prevInside || nextInside) {
+              clippedCoords.push(current)
+            } else if (clippedCoords.length > 0 && !currentInside) {
+              // We've moved far outside an inside section, stop processing this contiguous segment
+              // In simple GeoJSON we can't easily break one Way into multiple Features without more logic,
+              // but for a single junction extract this usually suffices.
+            }
+          }
+
+          if (clippedCoords.length >= 2) {
+            const isClosed = el.nodes[0] === el.nodes[el.nodes.length - 1] && clippedCoords.length >= 4
+            const type = (isClosed && el.tags?.railway === "platform") ? "Polygon" : "LineString"
+            
+            features.push({
+              type: "Feature",
+              properties: el.tags || {},
+              geometry: {
+                type: type,
+                coordinates: type === "Polygon" ? [clippedCoords] : clippedCoords,
+              },
+            })
+          }
+        }
+      }
+    })
 
     return {
       type: "FeatureCollection",
+      metadata: {
+        bearing,
+        timestamp: new Date().toISOString()
+      },
       features,
     }
   }
@@ -84,7 +159,7 @@ export const RailwayExtractor = () => {
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
     a.href = url
-    a.download = `railways-view-extract-${new Date().getTime()}.geojson`
+    a.download = `railway-data-extract-${new Date().getTime()}.geojson`
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
@@ -102,7 +177,7 @@ export const RailwayExtractor = () => {
           )}
           onClick={extractRailwaysFromViewport}
           disabled={isExtracting}
-          title="Extract Railways from Current View"
+          title="Extract Railway Data from Current View"
         >
           {isExtracting ? (
             <Loader2 className="h-5 w-5 animate-spin" />
@@ -116,7 +191,7 @@ export const RailwayExtractor = () => {
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/20 backdrop-blur-[1px]">
           <div className="flex flex-col items-center gap-2 p-4 bg-card rounded-lg shadow-lg border">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <p className="text-sm font-medium">Extracting tracks from view...</p>
+            <p className="text-sm font-medium">Extracting railway data...</p>
           </div>
         </div>
       )}

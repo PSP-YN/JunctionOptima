@@ -1,4 +1,4 @@
-import { LayoutDashboard, FileUp, Map as MapIcon, Trash2 } from "lucide-react"
+import { LayoutDashboard, FileUp, Map as MapIcon } from "lucide-react"
 import { Map } from "@/components/ui/map/map"
 import { MapSearch } from "@/components/map-search"
 import { RailwaysHighlight } from "@/components/railways-highlight"
@@ -16,16 +16,20 @@ const STORAGE_KEY = "junction-optima-map-state"
 interface MapState {
   center: MapCoordinates
   zoom: number
+  bearing: number
 }
 
 const DEFAULT_STATE: MapState = {
   center: [13.405, 52.52], // Berlin
   zoom: 12,
+  bearing: 0,
 }
 
 export function App() {
   const [uploadedGeoJSON, setUploadedGeoJSON] = React.useState<any>(null)
+  const [isDragging, setIsDragging] = React.useState(false)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
+  
   const [mapState, setMapState] = React.useState<MapState>(() => {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (stored) {
@@ -39,7 +43,7 @@ export function App() {
   })
 
   const handleLocationSelect = (lat: number, lon: number) => {
-    const newState = { center: [lon, lat] as MapCoordinates, zoom: 14 }
+    const newState = { ...mapState, center: [lon, lat] as MapCoordinates, zoom: 14 }
     setMapState(newState)
     localStorage.setItem(STORAGE_KEY, JSON.stringify(newState))
   }
@@ -48,6 +52,7 @@ export function App() {
     const map = e.target
     const center = map.getCenter()
     const zoom = map.getZoom()
+    const bearing = map.getBearing()
 
     const lng = center.lng
     const lat = center.lat
@@ -56,21 +61,20 @@ export function App() {
     const deltaLng = Math.abs(lng - mapState.center[0])
     const deltaLat = Math.abs(lat - mapState.center[1])
     const deltaZoom = Math.abs(zoom - mapState.zoom)
+    const deltaBearing = Math.abs(bearing - (mapState.bearing || 0))
 
-    if (deltaLng > 0.00001 || deltaLat > 0.00001 || deltaZoom > 0.01) {
+    if (deltaLng > 0.00001 || deltaLat > 0.00001 || deltaZoom > 0.01 || deltaBearing > 0.1) {
       const newState = {
         center: [lng, lat] as MapCoordinates,
         zoom,
+        bearing,
       }
       setMapState(newState)
       localStorage.setItem(STORAGE_KEY, JSON.stringify(newState))
     }
   }
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
+  const processFile = (file: File) => {
     const reader = new FileReader()
     reader.onload = (event) => {
       try {
@@ -82,6 +86,27 @@ export function App() {
       }
     }
     reader.readAsText(file)
+  }
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) processFile(file)
+  }
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault()
+    setIsDragging(true)
+  }
+
+  const handleDragLeave = () => {
+    setIsDragging(false)
+  }
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault()
+    setIsDragging(false)
+    const file = e.dataTransfer.files?.[0]
+    if (file) processFile(file)
   }
 
   return (
@@ -106,6 +131,7 @@ export function App() {
             <Map
               center={mapState.center}
               zoom={mapState.zoom}
+              bearing={mapState.bearing}
               onMoveEnd={handleMapChange}
               onZoomEnd={handleMapChange}
             >
@@ -138,6 +164,8 @@ export function App() {
                   Latitude: {mapState.center[1].toFixed(4)}
                   <br />
                   Zoom Level: {mapState.zoom.toFixed(2)}
+                  <br />
+                  Bearing: {mapState.bearing?.toFixed(1) || "0.0"}°
                 </p>
               </div>
             </div>
@@ -147,7 +175,15 @@ export function App() {
                 Data Management
               </h3>
               
-              <div className="space-y-3">
+              <div 
+                className={cn(
+                  "space-y-3 p-1 rounded-xl transition-colors duration-200",
+                  isDragging && "bg-primary/5 ring-2 ring-primary ring-dashed ring-offset-2"
+                )}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+              >
                 <input
                   type="file"
                   accept=".geojson,application/json"
@@ -166,41 +202,30 @@ export function App() {
                 </Button>
 
                 {uploadedGeoJSON && (
-                  <div className="flex gap-2">
-                    <Button
-                      className="flex-1 justify-start gap-2 h-11"
-                      variant="secondary"
-                      onClick={() => setUploadedGeoJSON(null)}
-                    >
-                      <MapIcon className="size-4" />
-                      Back to Live Map
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="destructive"
-                      className="h-11 w-11 shrink-0"
-                      onClick={() => {
-                        setUploadedGeoJSON(null)
-                        if (fileInputRef.current) fileInputRef.current.value = ""
-                      }}
-                      title="Remove GeoJSON"
-                    >
-                      <Trash2 className="size-4" />
-                    </Button>
-                  </div>
+                  <Button
+                    className="w-full justify-start gap-2 h-11"
+                    variant="secondary"
+                    onClick={() => {
+                      setUploadedGeoJSON(null)
+                      if (fileInputRef.current) fileInputRef.current.value = ""
+                    }}
+                  >
+                    <MapIcon className="size-4" />
+                    Back to Live Map
+                  </Button>
                 )}
               </div>
 
               {!uploadedGeoJSON && (
                 <p className="text-xs text-muted-foreground px-1">
-                  Upload a GeoJSON file to preview its geometries on a clean background.
+                  Upload or drop a GeoJSON file to preview its geometries on a clean background.
                 </p>
               )}
             </div>
 
             <div className="pt-4 border-t">
               <p className="text-sm text-muted-foreground italic">
-                The map position is automatically saved to your local storage.
+                The map position and rotation are automatically saved to your local storage.
               </p>
             </div>
           </div>

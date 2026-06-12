@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState, useEffect, useCallback } from "react"
 import { X, ZoomIn, ZoomOut, RefreshCw, RotateCw, Move, RotateCcw, Maximize } from "lucide-react"
 import { Button } from "./ui/button"
+import { cn } from "@/lib/utils"
 
 interface GeoJSONRendererProps {
   data: any
@@ -9,17 +10,29 @@ interface GeoJSONRendererProps {
 
 export const GeoJSONRenderer = ({ data, onClose }: GeoJSONRendererProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
-  const [transform, setTransform] = useState({ x: 0, y: 0, scale: 1, rotate: 0 })
+  const [transform, setTransform] = useState({ 
+    x: 0, 
+    y: 0, 
+    scale: 1, 
+    rotate: data?.metadata?.bearing || 0 
+  })
   const [isDragging, setIsDragging] = useState(false)
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 })
-  const [dimensions, setDimensions] = useState({ width: 0, height: 0 })
 
-  // Extract all coordinates to calculate bounds
-  const paths = useMemo(() => {
-    if (!data || !data.features) return { paths: [], vb: "0 0 100 100", bounds: { minX: 0, minY: 0, maxX: 100, maxY: 100 } }
+  // Reset rotation when new data is loaded
+  useEffect(() => {
+    if (data?.metadata?.bearing !== undefined) {
+      setTransform(prev => ({ ...prev, rotate: data.metadata.bearing, x: 0, y: 0, scale: 1 }))
+    }
+  }, [data])
+
+  // Extract all coordinates and the primary junction name
+  const { paths: renderedPaths, vb, bounds, primaryName } = useMemo(() => {
+    if (!data || !data.features) return { paths: [], vb: "0 0 100 100", bounds: { minX: 0, minY: 0, maxX: 100, maxY: 100 }, primaryName: null }
 
     const allPaths: Array<{ d: string; properties: any; type: string; cx?: number; cy?: number }> = []
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+    let nameFound: string | null = null
 
     const updateBounds = (x: number, y: number) => {
       minX = Math.min(minX, x)
@@ -30,6 +43,16 @@ export const GeoJSONRenderer = ({ data, onClose }: GeoJSONRendererProps) => {
 
     data.features.forEach((feature: any) => {
       const { type, coordinates } = feature.geometry
+      const properties = feature.properties
+
+      // Find primary junction name
+      if (!nameFound && properties?.name) {
+        const isJunction = properties?.railway === "junction" || properties?.junction === "yes"
+        const isStation = properties?.railway === "station" || properties?.railway === "halt"
+        if (isJunction || isStation) {
+          nameFound = properties.name
+        }
+      }
 
       if (type === "LineString") {
         let d = ""
@@ -38,7 +61,7 @@ export const GeoJSONRenderer = ({ data, onClose }: GeoJSONRendererProps) => {
           updateBounds(x, y)
           d += `${i === 0 ? "M" : "L"} ${x} ${-y} `
         })
-        allPaths.push({ d, properties: feature.properties, type: "line" })
+        allPaths.push({ d, properties, type: "line" })
       } else if (type === "MultiLineString") {
         coordinates.forEach((line: [number, number][]) => {
           let d = ""
@@ -47,48 +70,42 @@ export const GeoJSONRenderer = ({ data, onClose }: GeoJSONRendererProps) => {
             updateBounds(x, y)
             d += `${i === 0 ? "M" : "L"} ${x} ${-y} `
           })
-          allPaths.push({ d, properties: feature.properties, type: "line" })
+          allPaths.push({ d, properties, type: "line" })
         })
+      } else if (type === "Polygon") {
+        let d = ""
+        coordinates[0].forEach((coord: [number, number], i: number) => {
+          const [x, y] = coord
+          updateBounds(x, y)
+          d += `${i === 0 ? "M" : "L"} ${x} ${-y} `
+        })
+        d += "Z"
+        allPaths.push({ d, properties, type: "polygon" })
       } else if (type === "Point") {
         const [x, y] = coordinates
         updateBounds(x, y)
-        allPaths.push({ d: "", properties: feature.properties, type: "point", cx: x, cy: -y })
+        allPaths.push({ d: "", properties, type: "point", cx: x, cy: -y })
       }
     })
 
-    // Add some padding
     const dx = maxX - minX
     const dy = maxY - minY
-    const padding = Math.max(dx, dy) * 0.1
+    const padding = Math.max(dx, dy) * 0.15
     
     const vb = `${minX - padding} ${-maxY - padding} ${dx + padding * 2} ${dy + padding * 2}`
-    return { paths: allPaths, vb, bounds: { minX, minY, maxX, maxY } }
+    return { paths: allPaths, vb, bounds: { minX, minY, maxX, maxY }, primaryName: nameFound }
   }, [data])
-
-  useEffect(() => {
-    const updateDimensions = () => {
-      if (containerRef.current) {
-        setDimensions({
-          width: containerRef.current.offsetWidth,
-          height: containerRef.current.offsetHeight,
-        })
-      }
-    }
-    updateDimensions()
-    window.addEventListener("resize", updateDimensions)
-    return () => window.removeEventListener("resize", updateDimensions)
-  }, [])
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
     const scaleFactor = e.deltaY > 0 ? 0.9 : 1.1
     setTransform(prev => ({
       ...prev,
-      scale: Math.min(Math.max(prev.scale * scaleFactor, 0.1), 50)
+      scale: Math.min(Math.max(prev.scale * scaleFactor, 0.01), 500)
     }))
   }, [])
 
   const handleMouseDown = (e: React.MouseEvent) => {
-    if (e.button === 0) { // Left click
+    if (e.button === 0) {
       setIsDragging(true)
       setDragStart({ x: e.clientX - transform.x, y: e.clientY - transform.y })
     }
@@ -110,9 +127,9 @@ export const GeoJSONRenderer = ({ data, onClose }: GeoJSONRendererProps) => {
 
   const handleZoomIn = () => setTransform(prev => ({ ...prev, scale: prev.scale * 1.2 }))
   const handleZoomOut = () => setTransform(prev => ({ ...prev, scale: prev.scale / 1.2 }))
-  const handleRotateCw = () => setTransform(prev => ({ ...prev, rotate: prev.rotate + 15 }))
-  const handleRotateCcw = () => setTransform(prev => ({ ...prev, rotate: prev.rotate - 15 }))
-  const handleReset = () => setTransform({ x: 0, y: 0, scale: 1, rotate: 0 })
+  const handleRotateCw = () => setTransform(prev => ({ ...prev, rotate: (prev.rotate - 15) % 360 }))
+  const handleRotateCcw = () => setTransform(prev => ({ ...prev, rotate: (prev.rotate + 15) % 360 }))
+  const handleReset = () => setTransform({ x: 0, y: 0, scale: 1, rotate: data?.metadata?.bearing || 0 })
 
   return (
     <div 
@@ -124,10 +141,19 @@ export const GeoJSONRenderer = ({ data, onClose }: GeoJSONRendererProps) => {
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
     >
-      {/* Top Left: Mode Indicator and Controls */}
+      {/* Top Center: Junction Name */}
+      {primaryName && (
+        <div className="absolute top-6 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+          <h1 className="text-base font-bold tracking-[0.2em] text-foreground/90 whitespace-nowrap uppercase">
+            {primaryName}
+          </h1>
+        </div>
+      )}
+
+      {/* Top Left: Controls */}
       <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
-        <div className="bg-card/80 backdrop-blur-sm border px-3 py-1.5 rounded-lg shadow-sm">
-          <p className="text-xs font-medium text-muted-foreground">GeoJSON Preview Mode</p>
+        <div className="bg-card/80 backdrop-blur-sm border px-3 py-1.5 rounded-lg shadow-sm text-xs font-medium text-muted-foreground">
+          GeoJSON Preview Mode
         </div>
 
         <div className="bg-card/80 backdrop-blur-sm border p-1 rounded-lg shadow-sm flex flex-col gap-1 w-fit">
@@ -140,10 +166,10 @@ export const GeoJSONRenderer = ({ data, onClose }: GeoJSONRendererProps) => {
           
           <div className="h-px w-4 bg-border mx-auto my-0.5" />
           
-          <Button variant="ghost" size="icon" onClick={handleRotateCcw} title="Rotate CCW">
+          <Button variant="ghost" size="icon" onClick={handleRotateCcw} title="Rotate Left">
             <RotateCcw className="size-4" />
           </Button>
-          <Button variant="ghost" size="icon" onClick={handleRotateCw} title="Rotate CW">
+          <Button variant="ghost" size="icon" onClick={handleRotateCw} title="Rotate Right">
             <RotateCw className="size-4" />
           </Button>
           
@@ -155,54 +181,56 @@ export const GeoJSONRenderer = ({ data, onClose }: GeoJSONRendererProps) => {
         </div>
       </div>
 
-      {/* Top Right: Close Action */}
-      <div className="absolute top-4 right-4 z-10 flex gap-2">
+      {/* Top Right: Actions */}
+      <div className="absolute top-4 right-4 z-10">
         <Button variant="secondary" size="icon" onClick={onClose} title="Back to Map">
           <X className="size-4" />
         </Button>
       </div>
 
-      {/* Main View Area */}
-      {paths.paths.length > 0 ? (
+      {/* Main Rendering View */}
+      {renderedPaths.length > 0 ? (
         <div 
-          className="w-full h-full transition-transform duration-75 ease-out"
+          className="w-full h-full flex items-center justify-center transition-transform duration-100 ease-out"
           style={{ 
-            transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale}) rotate(${transform.rotate}deg)`,
+            transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale}) rotate(${-transform.rotate}deg)`,
             transformOrigin: "center"
           }}
         >
           <svg
-            viewBox={paths.vb}
-            className="w-full h-full p-12"
+            viewBox={vb}
+            className="w-full h-full p-16 overflow-visible"
             preserveAspectRatio="xMidYMid meet"
           >
-            {paths.paths.map((item, i) => (
-              item.type === "line" ? (
-                <path
-                  key={i}
-                  d={item.d}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={((paths.bounds.maxX - paths.bounds.minX) / 200) / transform.scale}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="text-primary"
-                >
-                  <title>{item.properties?.name || "Railway Track"}</title>
-                </path>
-              ) : (
-                <circle
-                  key={i}
-                  cx={item.cx}
-                  cy={item.cy}
-                  r={((paths.bounds.maxX - paths.bounds.minX) / 150) / transform.scale}
-                  fill="currentColor"
-                  className="text-destructive"
-                >
-                  <title>{item.properties?.name || "Point"}</title>
-                </circle>
-              )
-            ))}
+            {renderedPaths.map((item, i) => {
+              if (item.type === "line") {
+                const isPlatform = item.properties?.railway === "platform"
+                return (
+                  <path
+                    key={i}
+                    d={item.d}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={isPlatform ? 3 : 1}
+                    vectorEffect="non-scaling-stroke"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={cn(isPlatform ? "text-muted-foreground/30" : "text-primary/80")}
+                  />
+                )
+              } else if (item.type === "polygon") {
+                return (
+                  <path
+                    key={i}
+                    d={item.d}
+                    fill="currentColor"
+                    stroke="none"
+                    className="text-muted-foreground/20"
+                  />
+                )
+              }
+              return null
+            })}
           </svg>
         </div>
       ) : (
@@ -212,20 +240,16 @@ export const GeoJSONRenderer = ({ data, onClose }: GeoJSONRendererProps) => {
         </div>
       )}
 
-      {/* Bottom Right: Scale/Info */}
-      <div className="absolute bottom-4 right-4 z-10">
-        <div className="bg-card/80 backdrop-blur-sm border px-3 py-1.5 rounded-lg shadow-sm text-[10px] text-muted-foreground flex items-center gap-3">
-          <p>Zoom: {(transform.scale * 100).toFixed(0)}%</p>
-          <p>Rotation: {transform.rotate}°</p>
-        </div>
+      {/* Scale/Bearing Info */}
+      <div className="absolute bottom-4 right-4 z-10 flex items-center gap-3 bg-card/80 backdrop-blur-sm border px-3 py-1.5 rounded-lg shadow-sm text-[10px] text-muted-foreground">
+        <p>Zoom: {(transform.scale * 100).toFixed(0)}%</p>
+        <p>Bearing: {transform.rotate.toFixed(0)}°</p>
       </div>
 
-      {/* Bottom Left: Data Info */}
-      <div className="absolute bottom-4 left-4 z-10 flex flex-col gap-2">
-        <div className="bg-card/80 backdrop-blur-sm border px-3 py-1.5 rounded-lg shadow-sm text-[10px] text-muted-foreground flex flex-col gap-0.5">
-          <p>Features: {paths.paths.length}</p>
-          <p>Bounds: {paths.bounds?.minX.toFixed(3)}, {paths.bounds?.minY.toFixed(3)} to {paths.bounds?.maxX.toFixed(3)}, {paths.bounds?.maxY.toFixed(3)}</p>
-        </div>
+      {/* Feature Stats */}
+      <div className="absolute bottom-4 left-4 z-10 bg-card/80 backdrop-blur-sm border px-3 py-1.5 rounded-lg shadow-sm text-[10px] text-muted-foreground flex flex-col gap-0.5">
+        <p>Features: {renderedPaths.length}</p>
+        <p>Bounds: {bounds.minX.toFixed(3)}, {bounds.minY.toFixed(3)} to {bounds.maxX.toFixed(3)}, {bounds.maxY.toFixed(3)}</p>
       </div>
     </div>
   )
