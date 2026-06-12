@@ -1,10 +1,15 @@
-import { LayoutDashboard } from "lucide-react"
+import { LayoutDashboard, FileUp, Map as MapIcon, Trash2 } from "lucide-react"
 import { Map } from "@/components/ui/map/map"
 import { MapSearch } from "@/components/map-search"
 import { RailwaysHighlight } from "@/components/railways-highlight"
+import { RailwayExtractor } from "@/components/railway-extractor"
+import { MapControls } from "@/components/map-controls"
+import { GeoJSONRenderer } from "@/components/geojson-renderer"
 import { ModeToggle } from "@/components/mode-toggle"
+import { Button } from "@/components/ui/button"
 import * as React from "react"
 import type { MapCoordinates } from "@/components/ui/map/types"
+import { cn } from "@/lib/utils"
 
 const STORAGE_KEY = "junction-optima-map-state"
 
@@ -19,6 +24,8 @@ const DEFAULT_STATE: MapState = {
 }
 
 export function App() {
+  const [uploadedGeoJSON, setUploadedGeoJSON] = React.useState<any>(null)
+  const fileInputRef = React.useRef<HTMLInputElement>(null)
   const [mapState, setMapState] = React.useState<MapState>(() => {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (stored) {
@@ -60,6 +67,23 @@ export function App() {
     }
   }
 
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    const reader = new FileReader()
+    reader.onload = (event) => {
+      try {
+        const json = JSON.parse(event.target?.result as string)
+        setUploadedGeoJSON(json)
+      } catch (err) {
+        console.error("Failed to parse GeoJSON", err)
+        alert("Invalid GeoJSON file.")
+      }
+    }
+    reader.readAsText(file)
+  }
+
   return (
     <div className="flex h-screen w-full bg-background overflow-hidden">
       {/* Sidebar/Navigation */}
@@ -72,15 +96,24 @@ export function App() {
       {/* Main Content Area */}
       <main className="flex flex-1 overflow-hidden">
         {/* Map Section (>60% width) */}
-        <section className="flex-[0.65] relative bg-muted border-r overflow-hidden">
-          <Map
-            center={mapState.center}
-            zoom={mapState.zoom}
-            onMoveEnd={handleMapChange}
-            onZoomEnd={handleMapChange}
-          >
-            <RailwaysHighlight />
-          </Map>
+        <section className="flex-[0.65] relative bg-muted border-r overflow-hidden flex flex-col">
+          {uploadedGeoJSON ? (
+            <GeoJSONRenderer
+              data={uploadedGeoJSON}
+              onClose={() => setUploadedGeoJSON(null)}
+            />
+          ) : (
+            <Map
+              center={mapState.center}
+              zoom={mapState.zoom}
+              onMoveEnd={handleMapChange}
+              onZoomEnd={handleMapChange}
+            >
+              <RailwaysHighlight />
+              <RailwayExtractor />
+              <MapControls />
+            </Map>
+          )}
         </section>
 
         {/* Dashboard Content Section */}
@@ -94,8 +127,8 @@ export function App() {
             <ModeToggle />
           </header>
 
-          {/* Empty Content */}
-          <div className="flex-1 overflow-y-auto p-6">
+          {/* Content */}
+          <div className="flex-1 overflow-y-auto p-6 space-y-6">
             <div className="space-y-4">
               <div className="p-4 rounded-lg border bg-muted/50">
                 <h3 className="font-medium mb-1">Current Coordinates</h3>
@@ -107,6 +140,65 @@ export function App() {
                   Zoom Level: {mapState.zoom.toFixed(2)}
                 </p>
               </div>
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                Data Management
+              </h3>
+              
+              <div className="space-y-3">
+                <input
+                  type="file"
+                  accept=".geojson,application/json"
+                  className="hidden"
+                  ref={fileInputRef}
+                  onChange={handleFileUpload}
+                />
+                
+                <Button
+                  className="w-full justify-start gap-2 h-11"
+                  variant={uploadedGeoJSON ? "default" : "outline"}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <FileUp className="size-4" />
+                  {uploadedGeoJSON ? "Change GeoJSON File" : "Upload GeoJSON"}
+                </Button>
+
+                {uploadedGeoJSON && (
+                  <div className="flex gap-2">
+                    <Button
+                      className="flex-1 justify-start gap-2 h-11"
+                      variant="secondary"
+                      onClick={() => setUploadedGeoJSON(null)}
+                    >
+                      <MapIcon className="size-4" />
+                      Back to Live Map
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="destructive"
+                      className="h-11 w-11 shrink-0"
+                      onClick={() => {
+                        setUploadedGeoJSON(null)
+                        if (fileInputRef.current) fileInputRef.current.value = ""
+                      }}
+                      title="Remove GeoJSON"
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+
+              {!uploadedGeoJSON && (
+                <p className="text-xs text-muted-foreground px-1">
+                  Upload a GeoJSON file to preview its geometries on a clean background.
+                </p>
+              )}
+            </div>
+
+            <div className="pt-4 border-t">
               <p className="text-sm text-muted-foreground italic">
                 The map position is automatically saved to your local storage.
               </p>
