@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState, useEffect, useCallback } from "react"
-import { X, ZoomIn, ZoomOut, RefreshCw, RotateCw, RotateCcw, Maximize } from "lucide-react"
+import { X, ZoomIn, ZoomOut, RefreshCw, RotateCw, RotateCcw, Maximize, ChevronsLeftRightEllipsis } from "lucide-react"
 import { Button } from "./ui/button"
 import { cn } from "@/lib/utils"
 
@@ -27,12 +27,12 @@ export const GeoJSONRenderer = ({ data, onClose }: GeoJSONRendererProps) => {
   }, [data])
 
   // Extract all coordinates and the primary junction name
-  const { paths: renderedPaths, vb, bounds, primaryName } = useMemo(() => {
-    if (!data || !data.features) return { paths: [], vb: "0 0 100 100", bounds: { minX: 0, minY: 0, maxX: 100, maxY: 100 }, primaryName: null }
+  const { paths: renderedPaths, vb, bounds, primaryName, markerSize } = useMemo(() => {
+    if (!data || !data.features) return { paths: [], vb: "0 0 100 100", bounds: { minX: 0, minY: 0, maxX: 100, maxY: 100 }, primaryName: null, markerSize: 1 }
 
     const allPaths: Array<{ d: string; properties: any; type: string; cx?: number; cy?: number }> = []
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
-    let nameFound: string | null = null
+    let nameFound: string | null = data.name || data.metadata?.name || null
 
     const updateBounds = (x: number, y: number) => {
       minX = Math.min(minX, x)
@@ -91,17 +91,36 @@ export const GeoJSONRenderer = ({ data, onClose }: GeoJSONRendererProps) => {
     const dx = maxX - minX
     const dy = maxY - minY
     const padding = Math.max(dx, dy) * 0.15
+    const markerSize = Math.max(dx, dy) * 0.005 // Reduced to 0.5% for ultra-precision
     
     const vb = `${minX - padding} ${-maxY - padding} ${dx + padding * 2} ${dy + padding * 2}`
-    return { paths: allPaths, vb, bounds: { minX, minY, maxX, maxY }, primaryName: nameFound }
+    return { paths: allPaths, vb, bounds: { minX, minY, maxX, maxY }, primaryName: nameFound, markerSize }
   }, [data])
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
+    if (!containerRef.current) return
+
+    const rect = containerRef.current.getBoundingClientRect()
+    const mouseX = e.clientX - rect.left
+    const mouseY = e.clientY - rect.top
+
+    // Mouse position relative to the center of the container (since transformOrigin is center)
+    const rx = mouseX - rect.width / 2
+    const ry = mouseY - rect.height / 2
+
     const scaleFactor = e.deltaY > 0 ? 0.9 : 1.1
-    setTransform(prev => ({
-      ...prev,
-      scale: Math.min(Math.max(prev.scale * scaleFactor, 0.01), 500)
-    }))
+    
+    setTransform(prev => {
+      const newScale = Math.min(Math.max(prev.scale * scaleFactor, 0.001), 1000)
+      const factor = newScale / prev.scale
+
+      return {
+        ...prev,
+        x: rx - (rx - prev.x) * factor,
+        y: ry - (ry - prev.y) * factor,
+        scale: newScale,
+      }
+    })
   }, [])
 
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -202,35 +221,49 @@ export const GeoJSONRenderer = ({ data, onClose }: GeoJSONRendererProps) => {
             className="w-full h-full p-16 overflow-visible"
             preserveAspectRatio="xMidYMid meet"
           >
-            {renderedPaths.map((item, i) => {
-              if (item.type === "line") {
-                const isPlatform = item.properties?.railway === "platform"
-                return (
-                  <path
-                    key={i}
-                    d={item.d}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={isPlatform ? 3 : 1}
-                    vectorEffect="non-scaling-stroke"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={cn(isPlatform ? "text-muted-foreground/30" : "text-primary/80")}
-                  />
-                )
-              } else if (item.type === "polygon") {
-                return (
-                  <path
-                    key={i}
-                    d={item.d}
-                    fill="currentColor"
-                    stroke="none"
-                    className="text-muted-foreground/20"
-                  />
-                )
-              }
-              return null
+            {/* Layer 1: Polygons/Platforms */}
+            {renderedPaths.filter(item => item.type === "polygon").map((item, i) => (
+              <path
+                key={`poly-${i}`}
+                d={item.d}
+                fill="currentColor"
+                stroke="none"
+                className="text-muted-foreground/20"
+              />
+            ))}
+
+            {/* Layer 2: Lines/Tracks */}
+            {renderedPaths.filter(item => item.type === "line").map((item, i) => {
+              const isPlatform = item.properties?.railway === "platform"
+              return (
+                <path
+                  key={`line-${i}`}
+                  d={item.d}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={isPlatform ? 3 : 1}
+                  vectorEffect="non-scaling-stroke"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className={cn(isPlatform ? "text-muted-foreground/30" : "text-primary/80")}
+                />
+              )
             })}
+
+            {/* Layer 3: Points/Switches */}
+            {renderedPaths.filter(item => item.type === "point" && item.properties?.railway === "switch").map((item, i) => (
+              <g key={`switch-${i}`} transform={`translate(${item.cx}, ${item.cy}) rotate(${transform.rotate})`}>
+                <ChevronsLeftRightEllipsis 
+                  x={-markerSize / 2}
+                  y={-markerSize / 2}
+                  width={markerSize}
+                  height={markerSize}
+                  className="text-yellow-400" 
+                  strokeWidth={2}
+                  style={{ overflow: "visible" }}
+                />
+              </g>
+            ))}
           </svg>
         </div>
       ) : (
@@ -249,6 +282,7 @@ export const GeoJSONRenderer = ({ data, onClose }: GeoJSONRendererProps) => {
       {/* Feature Stats */}
       <div className="absolute bottom-4 left-4 z-10 bg-card/80 backdrop-blur-sm border px-3 py-1.5 rounded-lg shadow-sm text-[10px] text-muted-foreground flex flex-col gap-0.5">
         <p>Features: {renderedPaths.length}</p>
+        <p>Switches Identified: {renderedPaths.filter(p => p.properties?.railway === "switch").length}</p>
         <p>Bounds: {bounds.minX.toFixed(3)}, {bounds.minY.toFixed(3)} to {bounds.maxX.toFixed(3)}, {bounds.maxY.toFixed(3)}</p>
       </div>
     </div>

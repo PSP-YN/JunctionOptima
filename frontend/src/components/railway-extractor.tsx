@@ -1,10 +1,14 @@
 import { useState } from "react"
 import { useMap } from "@/components/ui/map/hooks"
 import { Button } from "@/components/ui/button"
-import { Download, Loader2 } from "lucide-react"
+import { Eye, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-export const RailwayExtractor = () => {
+interface RailwayExtractorProps {
+  onPreview?: (data: any) => void
+}
+
+export const RailwayExtractor = ({ onPreview }: RailwayExtractorProps) => {
   const { map, isLoaded } = useMap()
   const [isExtracting, setIsExtracting] = useState(false)
 
@@ -26,6 +30,7 @@ export const RailwayExtractor = () => {
         [out:json][timeout:25];
         (
           way["railway"="rail"](${south},${west},${north},${east});
+          way["railway"~"narrow_gauge|preserved|tram|subway|light_rail|monorail"](${south},${west},${north},${east});
           way["railway"="platform"](${south},${west},${north},${east});
           node["railway"~"junction|station|halt"](${south},${west},${north},${east});
         );
@@ -57,8 +62,8 @@ export const RailwayExtractor = () => {
       
       if (geojson.features.length === 0) {
         alert("No railway data found in the current view.")
-      } else {
-        downloadGeoJSON(geojson)
+      } else if (onPreview) {
+        onPreview(geojson)
       }
     } catch (error) {
       console.error("Extraction error:", error)
@@ -82,14 +87,31 @@ export const RailwayExtractor = () => {
     }
 
     const features: any[] = []
-
-    // Process nodes that have tags (like junctions, stations)
+    
+    // Find track switches (nodes shared by multiple railway tracks)
+    const nodeOccurrences: Record<number, number> = {}
+    const trackTypes = ["rail", "narrow_gauge", "preserved", "tram", "subway", "light_rail", "monorail"]
+    
     data.elements.forEach((el: any) => {
-      if (el.type === "node" && el.tags) {
-        if (isPointInside(el.lon, el.lat)) {
+      if (el.type === "way" && el.nodes && trackTypes.includes(el.tags?.railway)) {
+        el.nodes.forEach((nodeId: number) => {
+          nodeOccurrences[nodeId] = (nodeOccurrences[nodeId] || 0) + 1
+        })
+      }
+    })
+
+    // Process nodes that have tags (like junctions, stations) or are switches
+    data.elements.forEach((el: any) => {
+      if (el.type === "node") {
+        const isSwitch = nodeOccurrences[el.id] > 1;
+        if ((el.tags || isSwitch) && isPointInside(el.lon, el.lat)) {
+          const properties = { ...el.tags }
+          if (isSwitch) {
+            properties.railway = "switch"
+          }
           features.push({
             type: "Feature",
-            properties: el.tags,
+            properties,
             geometry: {
               type: "Point",
               coordinates: [el.lon, el.lat],
@@ -155,18 +177,6 @@ export const RailwayExtractor = () => {
     }
   }
 
-  const downloadGeoJSON = (geojson: any) => {
-    const blob = new Blob([JSON.stringify(geojson, null, 2)], { type: "application/json" })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = `railway-data-extract-${new Date().getTime()}.geojson`
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-  }
-
   return (
     <>
       <div className="absolute top-4 right-4 z-20 flex flex-col gap-2">
@@ -178,12 +188,12 @@ export const RailwayExtractor = () => {
           )}
           onClick={extractRailwaysFromViewport}
           disabled={isExtracting}
-          title="Extract Railway Data from Current View"
+          title="Preview Railway Data from Current View"
         >
           {isExtracting ? (
             <Loader2 className="h-5 w-5 animate-spin" />
           ) : (
-            <Download className="h-5 w-5" />
+            <Eye className="h-5 w-5" />
           )}
         </Button>
       </div>

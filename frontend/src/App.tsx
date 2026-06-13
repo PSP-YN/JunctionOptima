@@ -1,4 +1,10 @@
-import { LayoutDashboard, FileUp, Settings, BarChart3, Activity } from "lucide-react"
+import {
+  LayoutDashboard,
+  FileUp,
+  Settings,
+  BarChart3,
+  Activity,
+} from "lucide-react"
 import { Map } from "@/components/ui/map/map"
 import { MapSearch } from "@/components/map-search"
 import { RailwaysHighlight } from "@/components/railways-highlight"
@@ -32,7 +38,7 @@ const DEFAULT_STATE: MapState = {
 export function App() {
   const [uploadedGeoJSON, setUploadedGeoJSON] = React.useState<any>(null)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
-  
+
   const [mapState, setMapState] = React.useState<MapState>(() => {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (stored) {
@@ -45,8 +51,23 @@ export function App() {
     return DEFAULT_STATE
   })
 
+  const currentJunctionName = React.useMemo(() => {
+    if (!uploadedGeoJSON) return ""
+    return (
+      uploadedGeoJSON.name ||
+      uploadedGeoJSON.metadata?.name ||
+      uploadedGeoJSON.features?.find((f: any) => f.properties?.name)?.properties
+        ?.name ||
+      "Previewing Junction"
+    )
+  }, [uploadedGeoJSON])
+
   const handleLocationSelect = (lat: number, lon: number) => {
-    const newState = { ...mapState, center: [lon, lat] as MapCoordinates, zoom: 15 }
+    const newState = {
+      ...mapState,
+      center: [lon, lat] as MapCoordinates,
+      zoom: 15,
+    }
     setMapState(newState)
     localStorage.setItem(STORAGE_KEY, JSON.stringify(newState))
   }
@@ -65,7 +86,12 @@ export function App() {
     const deltaZoom = Math.abs(zoom - mapState.zoom)
     const deltaBearing = Math.abs(bearing - (mapState.bearing || 0))
 
-    if (deltaLng > 0.00001 || deltaLat > 0.00001 || deltaZoom > 0.01 || deltaBearing > 0.1) {
+    if (
+      deltaLng > 0.00001 ||
+      deltaLat > 0.00001 ||
+      deltaZoom > 0.01 ||
+      deltaBearing > 0.1
+    ) {
       const newState = {
         center: [lng, lat] as MapCoordinates,
         zoom,
@@ -96,79 +122,115 @@ export function App() {
   }
 
   return (
-    <div className="flex h-screen w-full bg-background text-foreground overflow-hidden font-sans selection:bg-primary/30">
+    <div className="flex h-screen w-full overflow-hidden bg-background font-sans text-foreground selection:bg-primary/30">
       {/* Sidebar Navigation */}
-      <aside className="w-16 border-r border-border/50 flex flex-col items-center py-6 gap-6 bg-card/30 backdrop-blur-md z-20 shadow-2xl shadow-black/5">
-        <div className="w-10 h-10 bg-primary/20 border border-primary/30 rounded-xl flex items-center justify-center text-primary shadow-inner">
+      <aside className="z-20 flex w-16 flex-col items-center gap-6 border-r border-border/50 bg-card/30 py-6 shadow-2xl shadow-black/5 backdrop-blur-md">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/30 bg-primary/20 text-primary shadow-inner">
           <Activity size={22} className="animate-pulse" />
         </div>
-        <nav className="flex flex-col gap-4 mt-4 w-full px-2">
-          <Button variant="ghost" size="icon" className="w-full text-primary bg-primary/10 rounded-xl">
+        <nav className="mt-4 flex w-full flex-col gap-4 px-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="w-full rounded-xl bg-primary/10 text-primary"
+          >
             <LayoutDashboard size={20} />
           </Button>
-          <Button variant="ghost" size="icon" className="w-full text-muted-foreground hover:text-foreground rounded-xl">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="w-full rounded-xl text-muted-foreground hover:text-foreground"
+          >
             <BarChart3 size={20} />
           </Button>
-          <div className="h-[1px] w-8 mx-auto bg-border my-2" />
-          <Button variant="ghost" size="icon" className="w-full text-muted-foreground hover:text-foreground rounded-xl" onClick={() => fileInputRef.current?.click()}>
+          <div className="mx-auto my-2 h-[1px] w-8 bg-border" />
+          <Button
+            variant="ghost"
+            size="icon"
+            className="w-full rounded-xl text-muted-foreground hover:text-foreground"
+            onClick={() => fileInputRef.current?.click()}
+          >
             <FileUp size={20} />
-            <input type="file" accept=".geojson,application/json" className="hidden" ref={fileInputRef} onChange={handleFileUpload} />
+            <input
+              type="file"
+              accept=".geojson,application/json"
+              className="hidden"
+              ref={fileInputRef}
+              onChange={handleFileUpload}
+            />
           </Button>
         </nav>
-        <div className="mt-auto flex flex-col gap-4 w-full px-2">
+        <div className="mt-auto flex w-full flex-col gap-4 px-2">
           <ModeToggle />
-          <Button variant="ghost" size="icon" className="w-full text-muted-foreground hover:text-foreground rounded-xl">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="w-full rounded-xl text-muted-foreground hover:text-foreground"
+          >
             <Settings size={20} />
           </Button>
         </div>
       </aside>
 
       {/* Main Workspace */}
-      <main className="flex flex-col flex-1 overflow-hidden relative bg-gradient-to-br from-background via-background/95 to-background/90">
+      <main className="relative flex flex-1 flex-col overflow-hidden bg-gradient-to-br from-background via-background/95 to-background/90">
         {/* Top Navbar */}
-        <header className="h-16 border-b border-border/40 flex items-center px-6 gap-4 bg-card/40 backdrop-blur-xl z-10 shadow-sm">
+        <header className="z-10 flex h-16 items-center gap-4 border-b border-border/40 bg-card/40 px-6 shadow-sm backdrop-blur-xl">
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-primary via-blue-500 to-indigo-500 bg-clip-text text-transparent drop-shadow-sm">
+            <h1 className="bg-gradient-to-r from-primary via-blue-500 to-indigo-500 bg-clip-text text-xl font-extrabold tracking-tight text-transparent drop-shadow-sm">
               JunctionOptima
             </h1>
-            <div className="h-5 w-[1px] bg-border mx-2" />
-            <span className="text-sm font-semibold text-muted-foreground tracking-wide">Hubli Junction Operations</span>
+            {currentJunctionName && (
+              <>
+                <div className="mx-2 h-5 w-[1px] bg-border" />
+                <span className="text-sm font-semibold tracking-wide text-muted-foreground">
+                  {currentJunctionName}
+                </span>
+              </>
+            )}
           </div>
-          <div className="flex-1 max-w-md ml-auto">
+          <div className="ml-auto max-w-md flex-1">
             <MapSearch onLocationSelect={handleLocationSelect} />
           </div>
-          <div className="ml-4 flex items-center gap-3 bg-secondary/50 px-3 py-1.5 rounded-full border border-border/50">
+          <div className="ml-4 flex items-center gap-3 rounded-full border border-border/50 bg-secondary/50 px-3 py-1.5">
             <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
             </span>
-            <span className="text-xs font-bold text-emerald-500 uppercase tracking-wider">System Live</span>
+            <span className="text-xs font-bold tracking-wider text-emerald-500 uppercase">
+              System Live
+            </span>
           </div>
         </header>
 
         {/* Content Grid */}
-        <div className="flex-1 p-4 grid grid-cols-12 grid-rows-6 gap-4 overflow-hidden z-0">
+        <div className="z-0 grid flex-1 grid-cols-12 grid-rows-5 gap-4 overflow-hidden p-4">
           {/* KPI Dashboard - Top Full Width */}
-          <div className="col-span-12 row-span-1">
+          {/* <div className="col-span-12 row-span-1">
             <KPIDashboard />
-          </div>
+          </div> */}
 
           {/* Central Map Viewer */}
-          <div className="col-span-8 row-span-5 relative rounded-2xl border border-border/40 overflow-hidden shadow-2xl shadow-black/20 ring-1 ring-white/5">
+          <div className="relative col-span-8 row-span-5 overflow-hidden rounded-2xl border border-border/40 shadow-2xl ring-1 shadow-black/20 ring-white/5">
             {uploadedGeoJSON ? (
-              <GeoJSONRenderer data={uploadedGeoJSON} onClose={() => setUploadedGeoJSON(null)} />
+              <GeoJSONRenderer
+                data={uploadedGeoJSON}
+                onClose={() => setUploadedGeoJSON(null)}
+              />
             ) : (
               <Map center={mapState.center} zoom={mapState.zoom} bearing={mapState.bearing} onMoveEnd={handleMapChange} onZoomEnd={handleMapChange}>
                 <RailwaysHighlight />
-                <RailwayExtractor />
+                <RailwayExtractor onPreview={setUploadedGeoJSON} />
                 <MapControls />
               </Map>
             )}
             {/* Simulation Overlay Badge */}
-            <div className="absolute top-4 left-4 z-[1000] bg-background/90 backdrop-blur-xl border border-border/40 rounded-xl px-4 py-2 flex items-center gap-3 shadow-2xl">
-              <div className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse shadow-[0_0_10px_rgba(59,130,246,0.5)]" />
-              <span className="text-xs font-bold tracking-widest uppercase text-foreground/90">Digital Twin Active</span>
-            </div>
+            {/* <div className="absolute top-4 left-4 z-[1000] flex items-center gap-3 rounded-xl border border-border/40 bg-background/90 px-4 py-2 shadow-2xl backdrop-blur-xl">
+              <div className="h-2.5 w-2.5 animate-pulse rounded-full bg-primary shadow-[0_0_10px_rgba(59,130,246,0.5)]" />
+              <span className="text-xs font-bold tracking-widest text-foreground/90 uppercase">
+                Digital Twin Active
+              </span>
+            </div> */}
           </div>
 
           {/* Right Sidebar - Dispatch Controls */}
