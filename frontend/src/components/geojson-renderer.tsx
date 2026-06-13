@@ -108,7 +108,7 @@ export const GeoJSONRenderer = ({ data, onClose }: GeoJSONRendererProps) => {
     const rx = mouseX - rect.width / 2
     const ry = mouseY - rect.height / 2
 
-    const scaleFactor = e.deltaY > 0 ? 0.9 : 1.1
+    const scaleFactor = e.deltaY > 0 ? 0.95 : 1.05
     
     setTransform(prev => {
       const newScale = Math.min(Math.max(prev.scale * scaleFactor, 0.001), 1000)
@@ -144,8 +144,8 @@ export const GeoJSONRenderer = ({ data, onClose }: GeoJSONRendererProps) => {
     setIsDragging(false)
   }
 
-  const handleZoomIn = () => setTransform(prev => ({ ...prev, scale: prev.scale * 1.2 }))
-  const handleZoomOut = () => setTransform(prev => ({ ...prev, scale: prev.scale / 1.2 }))
+  const handleZoomIn = () => setTransform(prev => ({ ...prev, scale: prev.scale * 1.1 }))
+  const handleZoomOut = () => setTransform(prev => ({ ...prev, scale: prev.scale / 1.1 }))
   const handleRotateCw = () => setTransform(prev => ({ ...prev, rotate: (prev.rotate - 15) % 360 }))
   const handleRotateCcw = () => setTransform(prev => ({ ...prev, rotate: (prev.rotate + 15) % 360 }))
   const handleReset = () => setTransform({ x: 0, y: 0, scale: 1, rotate: data?.metadata?.bearing || 0 })
