@@ -24,8 +24,8 @@ interface MapState {
 }
 
 const DEFAULT_STATE: MapState = {
-  center: [13.405, 52.52], // Berlin
-  zoom: 14,
+  center: [75.1448, 15.3517], // Hubli Junction
+  zoom: 15,
   bearing: 0,
 }
 

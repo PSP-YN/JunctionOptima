@@ -218,7 +218,7 @@ export const Map = ({
 
 
   useEffect(() => {
-    if (!containerRef.current || !mapRef.current || !isLoaded) {
+    if (!containerRef.current || !mapRef.current) {
       return
     }
 
@@ -231,9 +231,12 @@ export const Map = ({
     return () => {
       observer.disconnect()
     }
-  }, [isLoaded])
+  }, [mapRef.current])
 
   useEffect(() => {
+    if (!autoRotate || !isLoaded || !mapRef.current) {
+      return
+    }
 
     let animationId: number
     let lastTime = performance.now()
@@ -259,7 +262,7 @@ export const Map = ({
     return () => {
       cancelAnimationFrame(animationId)
     }
-  }, [isLoaded, autoRotate,  rotateSpeed])
+  }, [isLoaded, autoRotate, rotateSpeed])
 
   const contextValue: MapContextValue = {
     map: mapRef.current,
