@@ -1,83 +1,73 @@
-# Junction Optima
+# JunctionOptima
 
-Junction Optima is a railway junction management and optimization system. It features a modern React-based dashboard for visualization and a FastAPI backend with PostgreSQL for data persistence.
+JunctionOptima is an enterprise-grade digital twin platform for railway junction management. It provides simulation-driven decision support for controllers, generating ranked, explainable dispatch recommendations within 30 seconds of a disruption.
 
-## Project Structure
+## Architecture
 
-- `dashboard/`: Frontend React application built with Vite, TailwindCSS, and XYFlow.
-- `server/`: Backend FastAPI application with SQLAlchemy and PostgreSQL.
-- `docs/`: Project documentation and example data.
+This project is structured as a modern monorepo separating the React-based frontend application from the FastAPI-based backend simulation and optimization engine.
+
+```
+JunctionOptima/
+├── backend/                  # Python FastAPI Backend
+│   ├── app/
+│   │   ├── api/              # RESTful API routes
+│   │   ├── core/             # Core configurations
+│   │   ├── db/               # Database connections and ORM models
+│   │   ├── schemas/          # Pydantic validation schemas
+│   │   ├── services/         # Business logic (Simulation, Optimization)
+│   │   └── main.py           # Application entrypoint
+│   ├── Dockerfile
+│   └── requirements.txt
+├── frontend/                 # React + Vite Frontend
+│   ├── src/
+│   │   ├── components/       # Reusable UI components
+│   │   ├── hooks/            # Custom React hooks
+│   │   ├── lib/              # Utility functions
+│   │   ├── App.tsx           # Main application layout
+│   │   └── main.tsx          # Application entrypoint
+│   ├── Dockerfile
+│   └── package.json
+├── documentation/            # Technical specifications and guides
+├── docker-compose.yml        # Local infrastructure orchestration
+└── Makefile                  # Centralized development commands
+```
 
 ## Prerequisites
 
-- **Node.js**: (v18 or higher)
-- **Python**: (v3.14 or higher recommended)
-- **PostgreSQL**: (v14 or higher)
-- **Package Managers**: `pnpm` (for frontend) and `pip` (for backend)
+- Node.js (v18+)
+- Python (v3.11+)
+- PostgreSQL (v15+)
+- Docker & Docker Compose (optional, for full-stack deployment)
 
----
+## Getting Started
 
-## Backend Setup (server/)
+The easiest way to orchestrate the application locally is via the provided `Makefile`.
 
-1. **Navigate to the server directory**:
-   ```bash
-   cd server
-   ```
+### 1. Install Dependencies
 
-2. **Create a virtual environment** (optional but recommended):
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
+Install both frontend and backend dependencies:
+```bash
+make install
+```
 
-3. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
+### 2. Run the Application
 
-4. **Database Setup**:
-   - Ensure PostgreSQL is running.
-   - Create the database:
-     ```bash
-     psql -U postgres -c "CREATE DATABASE junction_optima;"
-     ```
-   - Configure the connection string in `server/.env`:
-     ```env
-     DATABASE_URL=postgresql://postgres:your_password@localhost/junction_optima
-     ```
+Start both the backend and frontend development servers concurrently:
+```bash
+make dev
+```
+- Frontend will be available at: `http://localhost:5173`
+- Backend API will be available at: `http://localhost:8000`
+- Interactive API Docs at: `http://localhost:8000/docs`
 
-5. **Run the server**:
-   ```bash
-   uvicorn main:app --reload
-   ```
-   The API will be available at `http://localhost:8000`. You can access the interactive documentation at `http://localhost:8000/docs`.
+## Docker Deployment
 
----
+To spin up the entire stack (Database, Backend, Frontend) via Docker Compose:
 
-## Frontend Setup (dashboard/)
+```bash
+docker-compose up --build
+```
 
-1. **Navigate to the dashboard directory**:
-   ```bash
-   cd dashboard
-   ```
+## Documentation
 
-2. **Install dependencies**:
-   ```bash
-   pnpm install
-   ```
-
-3. **Run the development server**:
-   ```bash
-   pnpm dev
-   ```
-   The dashboard will be available at `http://localhost:5173`.
-
----
-
-## API Endpoints (CRUD)
-
-- `GET /junctions/`: List all junctions.
-- `POST /junctions/`: Create a new junction from JSON.
-- `GET /junctions/{junction_id}`: Get details for a specific junction.
-- `PUT /junctions/{junction_id}`: Update junction data.
-- `DELETE /junctions/{junction_id}`: Delete a junction.
+Full architectural decisions, data models, and the CTO Master Guide are located in the `documentation/` directory.
